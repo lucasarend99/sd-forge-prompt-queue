@@ -71,6 +71,10 @@ def on_before_image_saved(params):
     if not prefix or not params.filename:
         return
     folder, name = os.path.split(params.filename)
+    # Grids (txt2img-grids / img2img-grids) keep their original names.
+    parts = os.path.normpath(folder).replace("\\", "/").lower().split("/")
+    if any(part.endswith("-grids") or part == "grids" for part in parts) or name.lower().startswith("grid-"):
+        return
     if name.startswith(prefix + "-"):
         return
     params.filename = os.path.join(folder, f"{prefix}-{name}")
