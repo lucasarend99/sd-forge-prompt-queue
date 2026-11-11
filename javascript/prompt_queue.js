@@ -250,7 +250,7 @@
         return list
             .map((item) => (typeof item === 'string'
                 ? { prompt: item }
-                : { prompt: item?.prompt, orientation: item?.orientation }))
+                : { prompt: item?.prompt, orientation: item?.orientation, name: item?.name }))
             .filter((item) => typeof item.prompt === 'string' && item.prompt.trim());
     }
 
@@ -354,7 +354,10 @@
                 button.textContent = `${i + 1}/${prompts.length}`;
                 log(`--- ${i + 1}/${prompts.length} orientation=${prompts[i].orientation ?? '-'} size=${dimension('width')}x${dimension('height')}`);
                 log(`step 1: setting prompt (${prompts[i].prompt.length} chars): ${prompts[i].prompt.slice(0, 80)}`);
-                setPrompt(prompts[i].prompt);
+                // The server-side script turns <fileName:...> into a file name prefix and strips it from the prompt.
+                const item = prompts[i];
+                const needsTag = typeof item.name === 'string' && item.name.trim() && !/<\s*fileName\s*:/i.test(item.prompt);
+                setPrompt(needsTag ? `<fileName:${item.name.trim()}>, ${item.prompt}` : item.prompt);
                 log('step 2: applying orientation');
                 await applyOrientation(prompts[i].orientation);
                 log('step 3: waiting 600ms for live filters');
