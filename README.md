@@ -43,6 +43,36 @@ Put a `<fileName:Name>` tag anywhere in the positive prompt and the saved images
 - With Batch count > 1, every image gets the same prefix; the usual number/seed part of the name keeps
   them apart.
 
+### Forge Couple regions: `<couple:...>`
+Requires the [sd-forge-couple](https://github.com/Haoming02/sd-forge-couple) extension. Put a
+`<couple:...>` tag in the positive prompt and Forge Couple runs in **Advanced** mode with that region
+table for this generation, without touching the Forge Couple panel:
+
+```
+<fileName:Vaelith>, <couple:0,1,0,1,0.5 | 0.35,0.65,0,1,1 | 0,0.42,0.3,1,1.3 | 0.58,1,0.3,1,1.3>, masterpiece, 1girl, 2boys
+1boy, orc, standing
+1girl, elf, kneeling
+1boy, ezreal, kneeling
+```
+
+- Each region is `x1,x2,y1,y2,w`, the same columns as the Advanced table, and regions are
+  separated by `|`. The first region is usually the global one (`0,1,0,1,0.5`).
+- The prompt must have **one line per region** (4 regions = 4 lines). Put the tag inside one of the
+  lines, typically the first one, so it does not create an extra line. If the counts differ, a
+  warning is printed in the console and Forge Couple refuses to run (as it does from the UI).
+- The tag sets: Enable ✅, Compatibility ✅ (Couple off during Hires. fix), Region Assignment
+  `Advanced`, separator `\n`, and the mapping. Everything else (Common Prompt syntax, etc.) comes from
+  the panel.
+- The Forge Couple panel itself is not changed. Forge Couple writes the mapping to the image metadata,
+  so **Send to txt2img** / PNG Info restores the table in the UI.
+- Without the tag, Forge Couple works as set in its panel. If several tags are present, the last one
+  wins. A malformed tag (not 5 numbers, values outside 0–1, `x2 < x1`) is ignored with a console
+  message, and the panel settings apply.
+- The tag is removed before generation, together with `<fileName:...>`, so it never reaches the model,
+  the LoRA parser or the metadata. Leftover commas are cleaned per line, so prompt lines are kept.
+- Works in the queue too: just include the tag in the item's `prompt`.
+- Not meant for Forge Couple's img2img **Tile** mode.
+
 ### Size sync
 Keeps Width/Height of txt2img and img2img (including the inpaint sub-tab) in sync in both directions.
 
