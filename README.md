@@ -63,8 +63,15 @@ table for this generation, without touching the Forge Couple panel:
 - The tag sets: Enable ✅, Compatibility ✅ (Couple off during Hires. fix), Region Assignment
   `Advanced`, separator `\n`, and the mapping. Everything else (Common Prompt syntax, etc.) comes from
   the panel.
-- The Forge Couple panel itself is not changed. Forge Couple writes the mapping to the image metadata,
-  so **Send to txt2img** / PNG Info restores the table in the UI.
+- **The Forge Couple panel follows the tag (txt2img).** While you type or paste the prompt (and on
+  every queue item), and again when you click **Generate**, the panel is set to match: Enable ✅,
+  Compatibility ✅, `Advanced`, and the region table. The table is only rewritten when it differs from
+  the tag, so a table edited by hand goes back to the tag's values. Half-typed or malformed tags are
+  ignored. The panel does not need to be open. This is only visual: the generation uses the tag
+  even if the panel was not updated.
+- Removing the tag does **not** turn Forge Couple off; the panel stays as it was.
+- Forge Couple also writes the mapping to the image metadata, so **Send to txt2img** / PNG Info
+  restores the table.
 - Without the tag, Forge Couple works as set in its panel. If several tags are present, the last one
   wins. A malformed tag (not 5 numbers, values outside 0–1, `x2 < x1`) is ignored with a console
   message, and the panel settings apply.
